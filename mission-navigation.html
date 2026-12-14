@@ -342,6 +342,12 @@ button:hover{
   color: #04090e;
   box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
 }
+button:disabled{
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
 button.sec{
   background: var(--sfd);
   color: var(--prl);
@@ -385,7 +391,9 @@ button.dbtn:hover{
 .badge{display:inline-block;padding:3px 8px;border:1px solid var(--bd);background:var(--sfd);color:var(--txm);font-size:10px;font-weight:700;text-align:center;border-radius:2px}
 .badge.ok{border-color:var(--ok);color:var(--ok);background:rgba(16,185,129,0.08)}
 .badge.wn{border-color:var(--wn);color:var(--wn);background:rgba(245,158,11,0.08)}
+.badge.err{border-color:var(--er);color:var(--er);background:rgba(239,68,68,0.08)}
 .badge.info{border-color:var(--pr);color:var(--pr);background:rgba(0,240,255,0.08)}
+.badge.off{border-color:var(--txs);color:var(--txs);background:rgba(100,116,139,0.08)}
 
 table{width:100%;border-collapse:collapse;font-size:11px;margin-top:14px}
 th{background:var(--sfd);padding:8px 10px;text-align:left;color:var(--txm);font-weight:700;border-bottom:1px solid var(--bds);font-family:'Courier New',monospace}
@@ -416,9 +424,9 @@ tr:hover{background:rgba(0,240,255,0.05)}
   border: 1px solid rgba(0, 240, 255, 0.4);
   box-shadow: 0 0 35px rgba(0, 240, 255, 0.2), 0 20px 40px rgba(0,0,0,0.8);
   border-radius: 4px;
-  max-width: 720px;
-  width: 92%;
-  max-height: 85vh;
+  max-width: 780px;
+  width: 94%;
+  max-height: 88vh;
   overflow-y: auto;
   padding: 24px;
   position: relative;
@@ -462,6 +470,10 @@ tr:hover{background:rgba(0,240,255,0.05)}
   box-shadow: none!important;
 }
 .sep{font-size:10px;color:var(--txm);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--bds);font-family:'Courier New',monospace}
+.sd-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.sd-stat{padding:9px 11px;background:var(--sfd);border:1px solid var(--bds);border-radius:3px;font-family:'Courier New',monospace}
+.sd-stat .slbl{font-size:9px;color:var(--txm);text-transform:uppercase;margin-bottom:3px}
+.sd-stat .sval{font-size:12px;font-weight:800;color:var(--tx);word-break:break-all}
 
 /* Leaflet Dark Custom Overrides */
 .leaflet-container {
@@ -518,6 +530,7 @@ tr:hover{background:rgba(0,240,255,0.05)}
 @media(max-width:1100px){
   .hud-grid{grid-template-columns:repeat(4,1fr)}
   .wp-editor-box{grid-template-columns:1fr 1fr}
+  .sd-stat-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:900px){
   .app{flex-direction:column}
@@ -713,9 +726,9 @@ tr:hover{background:rgba(0,240,255,0.05)}
 <!-- ② System, Navigation, Safety, Mission Configuration Cards -->
 <div class="grid2">
 
-<!-- System (FC RX Protocol, Mission File I/O, Flight Logs) -->
+<!-- System (FC RX Protocol, Mission File I/O, SD + Live Flight Logs) -->
 <section class="card sys" style="margin-bottom:0">
-<div class="c-hdr"><h2>System</h2><span class="c-lbl">FC RX &amp; Mission Storage</span></div>
+<div class="c-hdr"><h2>System</h2><span class="c-lbl">FC RX &amp; Storage</span></div>
 <div class="c-body">
   <div class="fg">
     <label>FC RX Output Protocol <span style="display:block;font-size:10px;color:var(--txm);font-weight:500">1-Wire Signal to Flight Controller</span></label>
@@ -748,8 +761,8 @@ tr:hover{background:rgba(0,240,255,0.05)}
 
   <div class="fi">
     <div>
-      <span>Flight Logs</span>
-      <span id="log-inline-status" style="display:block;font-size:10px;color:var(--txm);font-weight:500;font-family:'Courier New',monospace">Live CSV Recorder &middot; 2GB SD Pending</span>
+      <span>Flight Logs (2GB MicroSD &amp; Live CSV)</span>
+      <span id="log-inline-status" style="display:block;font-size:10px;color:var(--txm);font-weight:500;font-family:'Courier New',monospace">SD: STANDBY &middot; CSV: 0 frames</span>
     </div>
     <button class="sec" onclick="openLogsModal()">Open Logs</button>
   </div>
@@ -827,41 +840,65 @@ tr:hover{background:rgba(0,240,255,0.05)}
 </footer>
 </div></div>
 
-<!-- Flight Logs Modal (Live Browser CSV Recorder + 2GB MicroSD Ready) -->
+<!-- Flight Logs Modal (2GB Onboard MicroSD Blackbox + Live Browser CSV Recorder) -->
 <div id="modal-logs" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-hdr">
       <h2>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--pr)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        UDAM Flight Logs &amp; Telemetry Recorder
+        UDAM Flight Logs &amp; SD Card Blackbox
       </h2>
       <button class="modal-close" onclick="closeLogsModal()">&times;</button>
     </div>
 
-    <!-- Onboard 2GB MicroSD Card Module Section -->
-    <div class="sep">Onboard 2GB MicroSD Blackbox</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(245,158,11,0.08);padding:10px 14px;border-radius:3px;margin-bottom:16px;border:1px solid rgba(245,158,11,0.3);gap:12px">
-      <div>
-        <div style="font-size:12px;color:#fde68a;font-weight:700">SPI MicroSD Reader (2GB Card)</div>
-        <div style="font-size:11px;color:var(--txm);margin-top:2px;font-family:'Courier New',monospace">Hardware wiring &amp; ESP32 SD.h logger integration scheduled in firmware update.</div>
-      </div>
-      <span class="badge wn">PENDING WIRING</span>
+    <!-- 1. Onboard 2GB MicroSD Card Hardware Blackbox -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="sep" style="margin-bottom:0;border:none;padding:0">Onboard 2GB MicroSD Card Blackbox (Hardware)</div>
+      <span id="sd-badge" class="badge off">OFFLINE</span>
     </div>
 
-    <!-- Live Browser Session Recorder (Works Immediately) -->
-    <div class="sep">Live Cloud Session Recorder (10 Hz MQTT Buffer)</div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;background:var(--sfd);border:1px solid var(--bds);border-radius:3px">
+    <div class="sd-stat-grid">
+      <div class="sd-stat"><div class="slbl">SD Card</div><div class="sval" id="sd-card-val" style="color:var(--txs)">--</div></div>
+      <div class="sd-stat"><div class="slbl">Log State</div><div class="sval" id="sd-state-val" style="color:var(--txs)">IDLE</div></div>
+      <div class="sd-stat"><div class="slbl">Active File</div><div class="sval" id="sd-file-val">--</div></div>
+      <div class="sd-stat"><div class="slbl">Size / Free</div><div class="sval" id="sd-space-val">0 KB / --</div></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px 12px;background:var(--sfd);border:1px solid var(--bds);border-radius:3px">
+      <div class="btn-group" style="gap:8px">
+        <button id="btn-sd-start" onclick="sendSdStart()" style="min-width:110px;min-height:30px;padding:5px 10px;font-size:10px">Start SD Log</button>
+        <button id="btn-sd-stop" class="wbtn" onclick="sendSdStop()" style="min-width:110px;min-height:30px;padding:5px 10px;font-size:10px">Stop &amp; Flush</button>
+        <button class="sec" onclick="sendSdList()" style="min-width:105px;min-height:30px;padding:5px 10px;font-size:10px">Refresh Files</button>
+        <button class="dbtn" onclick="sendSdClear()" style="min-width:100px;min-height:30px;padding:5px 10px;font-size:10px">Clear SD</button>
+      </div>
+      <div id="sd-xfer-status" style="font-family:'Courier New',monospace;font-size:10px;color:var(--txm)">Ready</div>
+    </div>
+
+    <div style="max-height:145px;overflow:auto;border:1px solid var(--bds);border-radius:3px;background:#070d14;margin-bottom:18px">
+      <table style="margin-top:0">
+        <thead>
+          <tr><th>File on 2GB MicroSD</th><th>Size</th><th style="text-align:right">Action</th></tr>
+        </thead>
+        <tbody id="sd-files-body">
+          <tr><td colspan="3" style="color:var(--txs);padding:10px">Connect UDAM &amp; click "Refresh Files" once SD card is wired.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 2. Live Browser Session Recorder (Cloud 10Hz Buffer) -->
+    <div class="sep">Live Cloud Session Recorder (Browser 10 Hz Buffer)</div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding:10px 12px;background:var(--sfd);border:1px solid var(--bds);border-radius:3px">
       <div style="font-family:'Courier New',monospace;font-size:11px;color:var(--txm)">
         Status: <strong id="rec-state-lbl" style="color:var(--ok)">RECORDING</strong> &middot; Frames: <strong id="rec-count-lbl" style="color:var(--pr)">0</strong>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button id="btn-toggle-rec" class="wbtn" onclick="toggleLogRecording()" style="min-width:100px;min-height:30px;padding:5px 10px;font-size:10px">Pause</button>
+        <button id="btn-toggle-rec" class="wbtn" onclick="toggleLogRecording()" style="min-width:90px;min-height:30px;padding:5px 10px;font-size:10px">Pause</button>
         <button class="dbtn" onclick="clearFlightLogBuffer()" style="min-width:80px;min-height:30px;padding:5px 10px;font-size:10px">Clear</button>
         <button onclick="downloadFlightLogCSV()" style="min-width:120px;min-height:30px;padding:5px 10px;font-size:10px">Download .CSV</button>
       </div>
     </div>
 
-    <div style="max-height:220px;overflow:auto;border:1px solid var(--bds);border-radius:3px;background:#070d14">
+    <div style="max-height:170px;overflow:auto;border:1px solid var(--bds);border-radius:3px;background:#070d14">
       <table style="margin-top:0">
         <thead>
           <tr><th>UTC Time</th><th>Fix</th><th>Lat</th><th>Lon</th><th>Alt</th><th>Spd</th><th>Hdg</th></tr>
@@ -888,7 +925,6 @@ tr:hover{background:rgba(0,240,255,0.05)}
 // 1. GLOBAL STATE & WAYPOINTS REPOSITORY
 // ════════════════════════════════════════════════════════════════════════════
 
-// Default Base coordinates (Vadodara center / Default field position)
 var DEFAULT_LAT = 22.307200;
 var DEFAULT_LNG = 73.181200;
 
@@ -907,12 +943,16 @@ var hasAutoCentered = false;
 var autoFollowDrone = false;
 var isDefaultTemplate = true;
 
-// Flight Log Session Buffer (10 Hz, capped at 36,000 samples ~ 1 hour)
+// Live Browser Flight Log Buffer (10 Hz, capped at 36,000 samples ~ 1 hour)
 var isRecordingLog = true;
 var flightLogRows = [];
 var MAX_LOG_ROWS = 36000;
 
-// Live Drone State from u-blox GNSS
+// Onboard 2GB MicroSD State & Transfer Buffer
+var sdFileList = [];
+var sdDownloadBuf = { file: '', chunks: [], active: false };
+
+// Live Drone State from u-blox GNSS + SD Status
 var droneState = {
   lat: DEFAULT_LAT,
   lng: DEFAULT_LNG,
@@ -924,7 +964,12 @@ var droneState = {
   sats_used: 0,
   hacc: 0.0,
   vacc: 0.0,
-  hasRealFix: false
+  hasRealFix: false,
+  sd_ok: false,
+  sd_logging: false,
+  sd_file: '--',
+  sd_size_kb: 0,
+  sd_free_mb: 0
 };
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -1462,8 +1507,7 @@ function parseAndLoadMissionTXT(text, fileName){
     var line = rawLines[i].trim();
     if(!line || line.charAt(0) === '#') continue;
 
-    // Header KEY=VALUE pairs
-    if(line.indexOf('=') !== -1 && line.indexOf(',') === -1 || /^(PROTOCOL|CRUISE_SPD|RTL_ALT|GEOFENCE|FS_RC|FS_GPS|FS_LOWBAT|FS_CRITBAT|HOME)=/i.test(line)){
+    if((line.indexOf('=') !== -1 && line.indexOf(',') === -1) || /^(PROTOCOL|CRUISE_SPD|RTL_ALT|GEOFENCE|FS_RC|FS_GPS|FS_LOWBAT|FS_CRITBAT|HOME)=/i.test(line)){
       var eqIdx = line.indexOf('=');
       var k = line.substring(0, eqIdx).trim().toUpperCase();
       var v = line.substring(eqIdx + 1).trim();
@@ -1471,14 +1515,12 @@ function parseAndLoadMissionTXT(text, fileName){
       continue;
     }
 
-    // Waypoint CSV row: ID,NAME,LAT,LNG,ALT_M,SPD_MS,ACTION
     var cols = line.split(',').map(function(s){ return s.trim(); });
     if(cols.length < 4){
       showBannerToast('Invalid waypoint syntax on line ' + (i + 1) + ' in ' + fileName, 'err');
       return;
     }
 
-    // Support both 7-column (ID,NAME,LAT,LNG,ALT,SPD,ACT) and compact 4..6-column rows
     var idVal   = parsedWaypoints.length + 1;
     var nameVal = (cols.length >= 7 && cols[1]) ? cols[1] : (parsedWaypoints.length === 0 ? 'HOME' : 'WP' + parsedWaypoints.length);
     var latIdx  = (cols.length >= 5 && isNaN(parseFloat(cols[1]))) ? 2 : (cols.length >= 7 ? 2 : 0);
@@ -1512,7 +1554,6 @@ function parseAndLoadMissionTXT(text, fileName){
     return;
   }
 
-  // Apply validated mission & configuration
   isDefaultTemplate = false;
   waypoints = parsedWaypoints;
   selectedIndex = 0;
@@ -1553,19 +1594,117 @@ function setSelectIfAvailable(elId, val){
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// 5. FLIGHT LOGS MODAL (LIVE BROWSER CSV LOGGER + 2GB MICROSD STATUS)
+// 5. FLIGHT LOGS MODAL (ONBOARD 2GB MICROSD BLACKBOX + LIVE BROWSER CSV)
 // ════════════════════════════════════════════════════════════════════════════
 
 function openLogsModal(){
   var m = document.getElementById('modal-logs');
   if(!m) return;
   renderLogsModal();
+  if(isConnected && client && client.connected){
+    client.publish(MQTT_TOPIC_CMD, 'SD_LIST');
+  }
   m.classList.add('active');
 }
 
 function closeLogsModal(){
   var m = document.getElementById('modal-logs');
   if(m) m.classList.remove('active');
+}
+
+function sendSdStart(){
+  if(!isConnected){
+    showBannerToast('UDAM Module is offline. Connect hotspot first.', 'err');
+    return;
+  }
+  client.publish(MQTT_TOPIC_CMD, 'SD_START');
+  var xfer = document.getElementById('sd-xfer-status');
+  if(xfer) xfer.textContent = 'Sent SD_START...';
+  showBannerToast('Sent SD_START command to UDAM 2GB MicroSD logger.', 'info');
+}
+
+function sendSdStop(){
+  if(!isConnected){
+    showBannerToast('UDAM Module is offline. Connect hotspot first.', 'err');
+    return;
+  }
+  client.publish(MQTT_TOPIC_CMD, 'SD_STOP');
+  var xfer = document.getElementById('sd-xfer-status');
+  if(xfer) xfer.textContent = 'Sent SD_STOP (flushing)...';
+  showBannerToast('Sent SD_STOP command to flush & close MicroSD log file.', 'ok');
+}
+
+function sendSdList(){
+  if(!isConnected){
+    showBannerToast('UDAM Module is offline. Connect hotspot first.', 'err');
+    return;
+  }
+  client.publish(MQTT_TOPIC_CMD, 'SD_LIST');
+  var xfer = document.getElementById('sd-xfer-status');
+  if(xfer) xfer.textContent = 'Requesting SD directory...';
+}
+
+function sendSdClear(){
+  if(!isConnected){
+    showBannerToast('UDAM Module is offline. Connect hotspot first.', 'err');
+    return;
+  }
+  if(!confirm('Delete all stored flight logs on the 2GB MicroSD card?')) return;
+  client.publish(MQTT_TOPIC_CMD, 'SD_CLEAR');
+  sdFileList = [];
+  renderLogsModal();
+  showBannerToast('Sent SD_CLEAR command to UDAM.', 'info');
+}
+
+function requestSdFileDownload(filename){
+  if(!isConnected){
+    showBannerToast('UDAM Module is offline. Connect hotspot first.', 'err');
+    return;
+  }
+  sdDownloadBuf = { file: filename, chunks: [], active: true };
+  var xfer = document.getElementById('sd-xfer-status');
+  if(xfer) xfer.innerHTML = '<span style="color:var(--pr)">Downloading ' + filename + '...</span>';
+  client.publish(MQTT_TOPIC_CMD, 'SD_READ:' + filename);
+}
+
+function handleSdMqttMessage(raw){
+  try {
+    var msg = JSON.parse(raw);
+    if(msg.type === 'list' && Array.isArray(msg.files)){
+      sdFileList = msg.files;
+      var xfer = document.getElementById('sd-xfer-status');
+      if(xfer) xfer.textContent = sdFileList.length + ' file(s) found on SD';
+      renderLogsModal();
+    } else if(msg.type === 'chunk'){
+      if(!sdDownloadBuf.active || msg.file !== sdDownloadBuf.file){
+        sdDownloadBuf = { file: msg.file || 'sd_log.csv', chunks: [], active: true };
+      }
+      if(typeof msg.data === 'string'){
+        sdDownloadBuf.chunks.push(msg.data);
+      }
+      var xfer = document.getElementById('sd-xfer-status');
+      if(xfer) xfer.innerHTML = '<span style="color:var(--pr)">Streaming ' + sdDownloadBuf.file + ' (pkt ' + ((msg.seq || 0) + 1) + ')...</span>';
+
+      if(msg.eof){
+        var fullText = sdDownloadBuf.chunks.join('');
+        var blob = new Blob([fullText], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = sdDownloadBuf.file;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        sdDownloadBuf.active = false;
+        if(xfer) xfer.innerHTML = '<span style="color:var(--ok)">Downloaded ' + sdDownloadBuf.file + '</span>';
+        showBannerToast('Downloaded ' + sdDownloadBuf.file + ' from 2GB MicroSD!', 'ok');
+      }
+    } else if(msg.type === 'status'){
+      showBannerToast(msg.msg || 'SD status updated.', msg.ok ? 'ok' : 'err');
+      if(msg.ok && isConnected) client.publish(MQTT_TOPIC_CMD, 'SD_LIST');
+    }
+  } catch(e){
+    console.error('[SD MQTT] Parse error:', e);
+  }
 }
 
 function toggleLogRecording(){
@@ -1579,12 +1718,85 @@ function clearFlightLogBuffer(){
   showBannerToast('Cleared browser telemetry log buffer.', 'info');
 }
 
+function updateLogInlineStatus(){
+  var inlineSt = document.getElementById('log-inline-status');
+  if(!inlineSt) return;
+  var sdTxt = !isConnected ? 'SD: OFFLINE' :
+              (droneState.sd_logging ? ('SD: LOGGING (' + droneState.sd_file + ')') :
+              (droneState.sd_ok ? 'SD: READY' : 'SD: NOT MOUNTED'));
+  var csvTxt = (isRecordingLog ? 'CSV: ' : 'CSV(Paused): ') + flightLogRows.length + ' frames';
+  inlineSt.textContent = sdTxt + ' · ' + csvTxt;
+}
+
 function renderLogsModal(){
+  // 1. Update Onboard SD Blackbox UI
+  var sdBadge = document.getElementById('sd-badge');
+  var sdCardV = document.getElementById('sd-card-val');
+  var sdStateV= document.getElementById('sd-state-val');
+  var sdFileV = document.getElementById('sd-file-val');
+  var sdSpaceV= document.getElementById('sd-space-val');
+  var btnSdStart = document.getElementById('btn-sd-start');
+  var btnSdStop  = document.getElementById('btn-sd-stop');
+
+  if(sdBadge){
+    if(!isConnected){
+      sdBadge.textContent = 'OFFLINE';
+      sdBadge.className = 'badge off';
+    } else if(droneState.sd_logging){
+      sdBadge.textContent = 'LOGGING';
+      sdBadge.className = 'badge ok';
+    } else if(droneState.sd_ok){
+      sdBadge.textContent = 'READY';
+      sdBadge.className = 'badge info';
+    } else {
+      sdBadge.textContent = 'NO SD / FIRMWARE';
+      sdBadge.className = 'badge wn';
+    }
+  }
+
+  if(sdCardV){
+    sdCardV.textContent = !isConnected ? '--' : (droneState.sd_ok ? 'MOUNTED' : 'NOT DETECTED');
+    sdCardV.style.color = !isConnected ? 'var(--txs)' : (droneState.sd_ok ? 'var(--ok)' : 'var(--wn)');
+  }
+  if(sdStateV){
+    sdStateV.textContent = !isConnected ? 'OFFLINE' : (droneState.sd_logging ? 'RECORDING' : (droneState.sd_ok ? 'IDLE' : 'STANDBY'));
+    sdStateV.style.color = !isConnected ? 'var(--txs)' : (droneState.sd_logging ? 'var(--ok)' : 'var(--prl)');
+  }
+  if(sdFileV)  sdFileV.textContent = (isConnected && droneState.sd_file) ? droneState.sd_file : '--';
+  if(sdSpaceV){
+    var freeStr = (isConnected && droneState.sd_free_mb > 0) ? (droneState.sd_free_mb.toFixed(0) + ' MB') : '--';
+    sdSpaceV.textContent = (isConnected ? droneState.sd_size_kb.toFixed(1) : '0') + ' KB / ' + freeStr;
+  }
+  if(btnSdStart) btnSdStart.disabled = !isConnected || droneState.sd_logging;
+  if(btnSdStop)  btnSdStop.disabled  = !isConnected || !droneState.sd_logging;
+
+  var sdTb = document.getElementById('sd-files-body');
+  if(sdTb){
+    if(!isConnected){
+      sdTb.innerHTML = '<tr><td colspan="3" style="color:var(--txs);padding:10px">UDAM offline — connect hotspot to access 2GB MicroSD files.</td></tr>';
+    } else if(!sdFileList || sdFileList.length === 0){
+      sdTb.innerHTML = '<tr><td colspan="3" style="color:var(--txs);padding:10px">No SD files listed yet (click "Refresh Files" or "Start SD Log").</td></tr>';
+    } else {
+      var sHtml = '';
+      sdFileList.forEach(function(f){
+        var fname = (typeof f === 'string') ? f : (f.name || 'LOG.CSV');
+        var fkb   = (typeof f === 'object' && f.kb !== undefined) ? (Number(f.kb).toFixed(1) + ' KB') : '--';
+        var safeArg = fname.replace(/'/g, "\\'");
+        sHtml += `<tr>
+          <td style="color:var(--prl)">${fname}</td>
+          <td>${fkb}</td>
+          <td style="text-align:right"><button class="sec" onclick="requestSdFileDownload('${safeArg}')" style="min-width:90px;min-height:24px;padding:3px 8px;font-size:10px">Download</button></td>
+        </tr>`;
+      });
+      sdTb.innerHTML = sHtml;
+    }
+  }
+
+  // 2. Update Live Browser CSV Recorder UI
   var st  = document.getElementById('rec-state-lbl');
   var cnt = document.getElementById('rec-count-lbl');
   var btn = document.getElementById('btn-toggle-rec');
   var tb  = document.getElementById('logs-preview-body');
-  var inlineSt = document.getElementById('log-inline-status');
 
   if(st){
     st.textContent = isRecordingLog ? 'RECORDING' : 'PAUSED';
@@ -1596,9 +1808,8 @@ function renderLogsModal(){
   if(cnt){
     cnt.textContent = flightLogRows.length;
   }
-  if(inlineSt){
-    inlineSt.textContent = (isRecordingLog ? 'Live CSV: ' : 'Paused: ') + flightLogRows.length + ' frames · 2GB SD Pending';
-  }
+
+  updateLogInlineStatus();
 
   if(!tb) return;
   if(flightLogRows.length === 0){
@@ -1652,6 +1863,7 @@ function downloadFlightLogCSV(){
 const MQTT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
 const MQTT_TOPIC_TELEM = "udam/sujalshadow11/telemetry";
 const MQTT_TOPIC_CMD   = "udam/sujalshadow11/commands";
+const MQTT_TOPIC_SD    = "udam/sujalshadow11/sddata";
 
 var clientId = "UDAM_NAV_" + Math.random().toString(16).substr(2, 8);
 var client = mqtt.connect(MQTT_BROKER, {
@@ -1664,6 +1876,7 @@ var client = mqtt.connect(MQTT_BROKER, {
 client.on('connect', function(){
   console.log("[MQTT] Connected to HiveMQ Cloud Relay (Navigation)");
   client.subscribe(MQTT_TOPIC_TELEM);
+  client.subscribe(MQTT_TOPIC_SD);
 });
 
 client.on('message', function(topic, message){
@@ -1675,6 +1888,8 @@ client.on('message', function(topic, message){
     } catch(err){
       console.error("MQTT parse err:", err);
     }
+  } else if(topic === MQTT_TOPIC_SD){
+    handleSdMqttMessage(message.toString());
   }
 });
 
@@ -1714,6 +1929,16 @@ function updateDroneTelemetry(data){
   droneState.hacc = data.gnss_hacc || 0;
   droneState.vacc = data.gnss_vacc || 0;
 
+  // SD Card Telemetry Fields (populated once SD firmware is active)
+  droneState.sd_ok      = !!data.sd_ok;
+  droneState.sd_logging = !!data.sd_logging;
+  droneState.sd_file    = data.sd_file || '--';
+  droneState.sd_size_kb = (typeof data.sd_size_kb === 'number') ? data.sd_size_kb : 0;
+  droneState.sd_free_mb = (typeof data.sd_free_mb === 'number') ? data.sd_free_mb : 0;
+  if(Array.isArray(data.sd_files)){
+    sdFileList = data.sd_files;
+  }
+
   var fixNames = ['No Fix','Dead Rec','2D Fix','3D Fix','GNSS+DR','Time'];
   var fixStr = fixNames[droneState.fix] || 'Fix ' + droneState.fix;
   if(dTxt) dTxt.textContent = 'Connected (' + fixStr + ')';
@@ -1741,7 +1966,6 @@ function updateDroneTelemetry(data){
     droneTrailPolyline.setLatLngs(dronePathHistory);
   }
 
-  // Record incoming frame to browser session log buffer
   if(isRecordingLog){
     if(flightLogRows.length >= MAX_LOG_ROWS) flightLogRows.shift();
     flightLogRows.push({
@@ -1755,14 +1979,12 @@ function updateDroneTelemetry(data){
       spd: droneState.spd * 3.6,
       hdg: droneState.hdg
     });
-    var inlineSt = document.getElementById('log-inline-status');
-    if(inlineSt){
-      inlineSt.textContent = 'Live CSV: ' + flightLogRows.length + ' frames · 2GB SD Pending';
-    }
-    var logsModal = document.getElementById('modal-logs');
-    if(logsModal && logsModal.classList.contains('active')){
-      renderLogsModal();
-    }
+  }
+
+  updateLogInlineStatus();
+  var logsModal = document.getElementById('modal-logs');
+  if(logsModal && logsModal.classList.contains('active')){
+    renderLogsModal();
   }
 }
 
@@ -1770,6 +1992,12 @@ setInterval(function(){
   if(Date.now() - lastPacketTime > 3000){
     if(isConnected){
       isConnected = false;
+      droneState.sd_ok = false;
+      droneState.sd_logging = false;
+      droneState.sd_file = '--';
+      droneState.sd_size_kb = 0;
+      droneState.sd_free_mb = 0;
+
       var dDot = document.getElementById('nav-cdot');
       var dTxt = document.getElementById('nav-ctxt');
       var dPill = document.getElementById('nav-stream-pill');
@@ -1778,6 +2006,12 @@ setInterval(function(){
       if(dPill) dPill.textContent = 'Waiting for UDAM...';
       document.getElementById('hud-fix').innerText = 'OFFLINE';
       document.getElementById('hud-fix').style.color = 'var(--txs)';
+      updateLogInlineStatus();
+
+      var logsModal = document.getElementById('modal-logs');
+      if(logsModal && logsModal.classList.contains('active')){
+        renderLogsModal();
+      }
     }
   }
 }, 1000);
