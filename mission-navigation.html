@@ -733,8 +733,8 @@ tr:hover{background:rgba(0,240,255,0.05)}
   <div class="fg">
     <label>FC RX Output Protocol <span style="display:block;font-size:10px;color:var(--txm);font-weight:500">1-Wire Signal to Flight Controller</span></label>
     <select id="prot">
-      <option value="IBUS" selected>iBUS (1-Wire Serial @ 115200)</option>
-      <option value="PPM" disabled>PPM (Coming Soon)</option>
+      <option value="PPM" selected>PPM (1-Wire 8ch CPPM @ 22.5ms)</option>
+      <option value="IBUS" disabled>iBUS (Coming Soon)</option>
       <option value="SBUS" disabled>SBUS (Coming Soon)</option>
       <option value="CRSF" disabled>CRSF / ELRS (Coming Soon)</option>
     </select>
@@ -829,7 +829,7 @@ tr:hover{background:rgba(0,240,255,0.05)}
     <button class="sec" onclick="location.href='index.html'">Back to Telemetry Dashboard</button>
   </div>
   <div id="mission-tx-status" style="font-family:'Courier New',monospace;font-size:11px;color:var(--txm)">
-    Payload Format: <strong style="color:var(--pr)">MISSION_TXT (iBUS + Waypoints)</strong>
+    Payload Format: <strong style="color:var(--pr)">MISSION_TXT (PPM + Waypoints)</strong>
   </div>
 </div></section>
 
@@ -1423,7 +1423,7 @@ function setDroneAsHome(){
 // ════════════════════════════════════════════════════════════════════════════
 
 function buildMissionText(){
-  var prot   = document.getElementById('prot').value || 'IBUS';
+  var prot   = document.getElementById('prot').value || 'PPM';
   var spd    = parseFloat(document.getElementById('nav-spd').value) || 8;
   var rtlAlt = parseFloat(document.getElementById('nav-rtl').value) || 30;
   var geo    = parseInt(document.getElementById('nav-geo').value, 10) || 250;
@@ -1566,7 +1566,7 @@ function parseAndLoadMissionTXT(text, fileName){
   if(meta.FS_GPS)     setSelectIfAvailable('fs-gps', meta.FS_GPS);
   if(meta.FS_LOWBAT)  setSelectIfAvailable('fs-lowbat', meta.FS_LOWBAT);
   if(meta.FS_CRITBAT) setSelectIfAvailable('fs-critbat', meta.FS_CRITBAT);
-  if(meta.PROTOCOL)   setSelectIfAvailable('prot', meta.PROTOCOL);
+  if(meta.PROTOCOL)   setSelectIfAvailable('prot', meta.PROTOCOL.toUpperCase());
 
   updateGeofenceRadius();
   geofenceCircle.setLatLng([waypoints[0].lat, waypoints[0].lng]);
